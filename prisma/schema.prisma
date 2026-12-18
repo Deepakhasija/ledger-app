@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  createdAt DateTime   @default(now())
+  users     User[]
+  customers Customer[]
+  loans     Loan[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  shopId       String
+  createdAt    DateTime @default(now())
+  shop         Shop     @relation(fields: [shopId], references: [id])
+
+  @@index([shopId])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  shopId    String
+  createdAt DateTime @default(now())
+  shop      Shop     @relation(fields: [shopId], references: [id])
+  loans     Loan[]
+
+  @@unique([phone, shopId])
+  @@index([shopId])
+}
+
+model Loan {
+  id                 String    @id @default(cuid())
+  customerId         String
+  shopId             String
+  totalAmount        Float
+  numberOfInstallments Int
+  installmentAmount  Float
+  status             String    @default("active")
+  createdAt          DateTime  @default(now())
+  customer           Customer  @relation(fields: [customerId], references: [id])
+  shop               Shop      @relation(fields: [shopId], references: [id])
+  payments           Payment[]
+
+  @@index([customerId])
+  @@index([shopId])
+}
+
+model Payment {
+  id     String   @id @default(cuid())
+  loanId String
+  amount Float
+  note   String?
+  paidAt DateTime @default(now())
+  loan   Loan     @relation(fields: [loanId], references: [id])
+
+  @@index([loanId])
+}
