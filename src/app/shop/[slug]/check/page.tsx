@@ -48,6 +48,7 @@ export default function CustomerCheckPage({
   const { slug } = use(params);
 
   const [shopName, setShopName] = useState("");
+  const [shopNotFound, setShopNotFound] = useState(false);
   const [phone, setPhone] = useState("");
   const [result, setResult] = useState<LookupResult | null>(null);
   const [error, setError] = useState("");
@@ -56,13 +57,23 @@ export default function CustomerCheckPage({
 
   useEffect(() => {
     fetch(`/api/shop/${slug}`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) {
+          setShopNotFound(true);
+          return null;
+        }
+        return res.json();
+      })
       .then((json) => {
-        if (json.data?.name) {
+        if (json?.data?.name) {
           setShopName(json.data.name);
+        } else {
+          setShopNotFound(true);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setShopNotFound(true);
+      });
   }, [slug]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -120,6 +131,18 @@ export default function CustomerCheckPage({
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-lg mx-auto px-4 py-8 space-y-6">
+        {shopNotFound ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <p className="text-2xl mb-2">🏪</p>
+              <p className="text-lg font-semibold text-gray-900">Shop not found</p>
+              <p className="text-gray-500 mt-1">
+                The shop you&apos;re looking for doesn&apos;t exist. Please check the link and try again.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+        <>
         {/* Phone Input Form */}
         <Card>
           <CardContent className="pt-6">
@@ -275,6 +298,8 @@ export default function CustomerCheckPage({
               ))
             )}
           </div>
+        )}
+        </>
         )}
       </main>
 

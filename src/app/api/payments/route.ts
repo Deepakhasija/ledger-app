@@ -48,6 +48,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const totalPaidSoFar = loan.payments.reduce((s, p) => s + p.amount, 0);
+    const remainingBalance = loan.totalAmount - totalPaidSoFar;
+
+    if (amount > remainingBalance) {
+      return NextResponse.json(
+        {
+          error: `Payment amount (₹${amount}) exceeds remaining balance (₹${remainingBalance.toFixed(2)})`,
+        },
+        { status: 400 }
+      );
+    }
+
     const payment = await prisma.payment.create({
       data: {
         loanId,
@@ -56,8 +68,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const totalPaid =
-      loan.payments.reduce((s, p) => s + p.amount, 0) + amount;
+    const totalPaid = totalPaidSoFar + amount;
 
     let updatedStatus = loan.status;
     if (totalPaid >= loan.totalAmount) {

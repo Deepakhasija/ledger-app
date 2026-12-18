@@ -13,11 +13,19 @@ export async function GET(
   }
 
   const { id } = await params;
-  const customer = await getCustomerDetail(id, session.user.shopId);
 
-  if (!customer) {
-    return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+  try {
+    const customer = await getCustomerDetail(id, session.user.shopId);
+
+    if (!customer) {
+      return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ data: customer });
+  } catch {
+    return NextResponse.json(
+      { error: "Something went wrong" },
+      { status: 500 }
+    );
   }
-
-  return NextResponse.json({ data: customer });
 }

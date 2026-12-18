@@ -4,7 +4,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex flex-col">
       {/* Header */}
-      <header className="w-full px-6 py-4 flex items-center justify-between max-w-5xl mx-auto">
+      <header className="relative z-10 w-full px-6 py-4 flex items-center justify-between max-w-5xl mx-auto">
         <h1 className="text-2xl font-bold text-slate-900">LedgerEasy</h1>
         <div className="flex gap-3">
           <Link

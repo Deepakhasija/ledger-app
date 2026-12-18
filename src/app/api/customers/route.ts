@@ -11,36 +11,43 @@ export async function GET() {
 
   const shopId = session.user.shopId;
 
-  const customers = await prisma.customer.findMany({
-    where: { shopId },
-    include: {
-      loans: {
-        include: {
-          payments: { select: { amount: true } },
+  try {
+    const customers = await prisma.customer.findMany({
+      where: { shopId },
+      include: {
+        loans: {
+          include: {
+            payments: { select: { amount: true } },
+          },
         },
       },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+      orderBy: { createdAt: "desc" },
+    });
 
-  const data = customers.map((c) => {
-    const activeLoans = c.loans.filter((l) => l.status === "active");
-    const totalOutstanding = activeLoans.reduce((sum, loan) => {
-      const paid = loan.payments.reduce((s, p) => s + p.amount, 0);
-      return sum + (loan.totalAmount - paid);
-    }, 0);
+    const data = customers.map((c) => {
+      const activeLoans = c.loans.filter((l) => l.status === "active");
+      const totalOutstanding = activeLoans.reduce((sum, loan) => {
+        const paid = loan.payments.reduce((s, p) => s + p.amount, 0);
+        return sum + (loan.totalAmount - paid);
+      }, 0);
 
-    return {
-      id: c.id,
-      name: c.name,
-      phone: c.phone,
-      createdAt: c.createdAt,
-      activeLoanCount: activeLoans.length,
-      totalOutstanding,
-    };
-  });
+      return {
+        id: c.id,
+        name: c.name,
+        phone: c.phone,
+        createdAt: c.createdAt,
+        activeLoanCount: activeLoans.length,
+        totalOutstanding,
+      };
+    });
 
-  return NextResponse.json({ data });
+    return NextResponse.json({ data });
+  } catch {
+    return NextResponse.json(
+      { error: "Something went wrong" },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: Request) {

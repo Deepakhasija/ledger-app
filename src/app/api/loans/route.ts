@@ -11,51 +11,58 @@ export async function GET() {
 
   const shopId = session.user.shopId;
 
-  const loans = await prisma.loan.findMany({
-    where: { shopId, status: "active" },
-    include: {
-      customer: { select: { id: true, name: true, phone: true } },
-      payments: { select: { amount: true } },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  try {
+    const loans = await prisma.loan.findMany({
+      where: { shopId, status: "active" },
+      include: {
+        customer: { select: { id: true, name: true, phone: true } },
+        payments: { select: { amount: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
 
-  const customerMap: Record<
-    string,
-    {
-      customer: { id: string; name: string; phone: string };
-      loans: Array<{
-        id: string;
-        totalAmount: number;
-        installmentAmount: number;
-        numberOfInstallments: number;
-        remainingBalance: number;
-      }>;
-    }
-  > = {};
+    const customerMap: Record<
+      string,
+      {
+        customer: { id: string; name: string; phone: string };
+        loans: Array<{
+          id: string;
+          totalAmount: number;
+          installmentAmount: number;
+          numberOfInstallments: number;
+          remainingBalance: number;
+        }>;
+      }
+    > = {};
 
-  for (const loan of loans) {
-    const totalPaid = loan.payments.reduce((s, p) => s + p.amount, 0);
-    const loanData = {
-      id: loan.id,
-      totalAmount: loan.totalAmount,
-      installmentAmount: loan.installmentAmount,
-      numberOfInstallments: loan.numberOfInstallments,
-      remainingBalance: loan.totalAmount - totalPaid,
-    };
-
-    if (!customerMap[loan.customer.id]) {
-      customerMap[loan.customer.id] = {
-        customer: loan.customer,
-        loans: [],
+    for (const loan of loans) {
+      const totalPaid = loan.payments.reduce((s, p) => s + p.amount, 0);
+      const loanData = {
+        id: loan.id,
+        totalAmount: loan.totalAmount,
+        installmentAmount: loan.installmentAmount,
+        numberOfInstallments: loan.numberOfInstallments,
+        remainingBalance: loan.totalAmount - totalPaid,
       };
+
+      if (!customerMap[loan.customer.id]) {
+        customerMap[loan.customer.id] = {
+          customer: loan.customer,
+          loans: [],
+        };
+      }
+      customerMap[loan.customer.id].loans.push(loanData);
     }
-    customerMap[loan.customer.id].loans.push(loanData);
+
+    const data = Object.values(customerMap);
+
+    return NextResponse.json({ data });
+  } catch {
+    return NextResponse.json(
+      { error: "Something went wrong" },
+      { status: 500 }
+    );
   }
-
-  const data = Object.values(customerMap);
-
-  return NextResponse.json({ data });
 }
 
 export async function POST(request: Request) {
