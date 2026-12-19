@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { WhatsAppShareButton } from "@/components/share-link";
 import {
   Table,
   TableBody,
@@ -31,6 +32,11 @@ export default async function CustomerDetailPage({
   const customer = await getCustomerDetail(id, session.user.shopId);
   if (!customer) notFound();
 
+  const shopSlug = session.user.shopSlug;
+  const baseUrl = process.env.NEXTAUTH_URL || "";
+  const customerLink = `${baseUrl}/shop/${shopSlug}/check`;
+  const whatsappMessage = `Hi ${customer.name}, you can check your loan and payment status here: ${customerLink}`;
+
   return (
     <div className="space-y-8">
       {/* Customer Header */}
@@ -47,12 +53,20 @@ export default async function CustomerDetailPage({
             })}
           </p>
         </div>
-        <Link
-          href={`/loans/new?customerId=${customer.id}`}
-          className={buttonVariants({ size: "lg" })}
-        >
-          Create Loan
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <WhatsAppShareButton
+            phone={customer.phone}
+            message={whatsappMessage}
+            label="Send Link"
+            size="sm"
+          />
+          <Link
+            href={`/loans/new?customerId=${customer.id}`}
+            className={buttonVariants({ size: "lg" })}
+          >
+            Create Loan
+          </Link>
+        </div>
       </div>
 
       {/* Summary Cards */}

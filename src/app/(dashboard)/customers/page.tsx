@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/format";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
+import { WhatsAppShareButton } from "@/components/share-link";
 import {
   Table,
   TableBody,
@@ -21,6 +22,9 @@ export default async function CustomersPage() {
   if (!session) return null;
 
   const customers = await getCustomersWithStats(session.user.shopId);
+  const shopSlug = session.user.shopSlug;
+  const baseUrl = process.env.NEXTAUTH_URL || "";
+  const customerLink = `${baseUrl}/shop/${shopSlug}/check`;
 
   return (
     <div className="space-y-6">
@@ -58,6 +62,7 @@ export default async function CustomersPage() {
                 <TableHead>Phone</TableHead>
                 <TableHead>Active Loans</TableHead>
                 <TableHead>Outstanding Balance</TableHead>
+                <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -75,6 +80,14 @@ export default async function CustomersPage() {
                   <TableCell>{customer.activeLoanCount}</TableCell>
                   <TableCell>
                     {formatCurrency(customer.totalOutstanding)}
+                  </TableCell>
+                  <TableCell>
+                    <WhatsAppShareButton
+                      phone={customer.phone}
+                      message={`Hi ${customer.name}, you can check your loan and payment status here: ${customerLink}`}
+                      label=""
+                      size="sm"
+                    />
                   </TableCell>
                 </TableRow>
               ))}

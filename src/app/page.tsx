@@ -23,9 +23,9 @@ export default function Home() {
       </header>
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 text-center -mt-16">
+      <main className="flex-1 flex flex-col items-center justify-center px-6 text-center py-12 sm:py-0">
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 leading-tight">
             Track loans &amp; payments,{" "}
             <span className="text-blue-600">the simple way</span>
           </h2>
@@ -51,7 +51,7 @@ export default function Home() {
         </div>
 
         {/* Features */}
-        <div className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto text-left">
+        <div className="mt-12 sm:mt-20 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 max-w-3xl mx-auto text-left">
           <div>
             <div className="text-2xl mb-2">📒</div>
             <h3 className="font-semibold text-slate-900">Track Loans</h3>

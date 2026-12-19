@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/format";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
+import { CopyLinkButton } from "@/components/share-link";
 import {
   Table,
   TableBody,
@@ -21,6 +22,9 @@ export default async function DashboardPage() {
   if (!session) return null;
 
   const stats = await getDashboardStats(session.user.shopId);
+  const shopSlug = session.user.shopSlug;
+  const baseUrl = process.env.NEXTAUTH_URL || "";
+  const customerLink = `${baseUrl}/shop/${shopSlug}/check`;
 
   return (
     <div className="space-y-8">
@@ -41,6 +45,26 @@ export default async function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Customer Link */}
+      <Card className="border-blue-200 bg-blue-50/50">
+        <CardContent className="py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-blue-900 mb-1">
+                📱 Share this link with your customers
+              </p>
+              <p className="text-sm text-blue-800 truncate font-mono">
+                {customerLink}
+              </p>
+            </div>
+            <CopyLinkButton link={customerLink} />
+          </div>
+          <p className="text-xs text-blue-600 mt-2">
+            Customers can open this link, enter their phone number, and check their loan status
+          </p>
+        </CardContent>
+      </Card>
 
       {/* Stat Cards */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
