@@ -40,7 +40,7 @@ export default function NewCustomerPage() {
         return;
       }
 
-      router.push("/customers");
+      router.push(`/loans/new?customerId=${data.data.id}`);
     } catch {
       setError("Something went wrong");
       setLoading(false);

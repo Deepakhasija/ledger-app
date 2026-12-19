@@ -100,12 +100,15 @@ function PaymentForm() {
               <Label htmlFor="loan">Loan</Label>
               <select
                 id="loan"
-                className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="h-10 w-full rounded-lg border border-input bg-background px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 value={loanId}
                 onChange={(e) => setLoanId(e.target.value)}
                 required
               >
                 <option value="">Select a loan</option>
+                {groups.length === 0 && (
+                  <option disabled>No active loans found — create a loan first</option>
+                )}
                 {groups.map((group) => (
                   <optgroup
                     key={group.customer.id}
